@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking results</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2033;--muted:#667085;--border:#e3e7f0;--accent:#4f46e5;--accent-soft:#eef0ff;--on-accent:#fff;--ok:#17803d;--ok-bg:#dcf5e1;--mid:#b45309;--mid-bg:#fef3c7;--low:#b91c1c;--low-bg:#fde8e8}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1220;--card:#181c2e;--text:#e8ebf7;--muted:#9aa3bd;--border:#2a3050;--accent:#7c83ff;--accent-soft:#232848;--on-accent:#0f1220;--ok:#6ee7a0;--ok-bg:#12301c;--mid:#fbbf24;--mid-bg:#3a2c10;--low:#fca5a5;--low-bg:#3a1c1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.page{max-width:900px;margin:0 auto;padding:2rem 1rem 4rem}
+.top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+h1{margin:0;font-size:1.6rem}
+.btns{display:flex;gap:.6rem;flex-wrap:wrap}
+.btn{display:inline-block;padding:.6rem 1.2rem;border-radius:10px;text-decoration:none;font-weight:600;background:var(--accent);color:var(--on-accent)}
+.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin:1.2rem 0 1.4rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem;min-width:0}
+.stat b{display:block;font-size:1.3rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat span{color:var(--muted);font-size:.82rem}
+.cand{display:flex;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.2rem;margin-bottom:.9rem}
+.cand.best{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rank{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700}
+.body{flex:1;min-width:0}
+.head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+h2{margin:0;font-size:1.05rem;word-break:break-word}
+.tag{display:inline-block;margin-top:.3rem;padding:1px 9px;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.score{flex:none;text-align:right;font-size:1.8rem;font-weight:700;line-height:1}
+.score small{font-size:.8rem;color:var(--muted);font-weight:500}
+.high .score{color:var(--ok)}
+.mid .score{color:var(--mid)}
+.low .score{color:var(--low)}
+.warn{margin-top:.6rem;padding:.4rem .7rem;border-radius:8px;background:var(--mid-bg);color:var(--mid);font-size:.85rem}
+.bars{margin:.9rem 0 .6rem}
+.bar-row{display:grid;grid-template-columns:120px 1fr 52px;gap:.7rem;align-items:center;font-size:.85rem;margin-bottom:.35rem}
+.bar-row span{color:var(--muted)}
+.bar-row b{text-align:right}
+.track{height:8px;border-radius:999px;background:var(--bg);overflow:hidden;border:1px solid var(--border)}
+.fill{height:100%;border-radius:999px;background:var(--accent);animation:grow .8s ease}
+.high .fill.skill{background:var(--ok)}
+.mid .fill.skill{background:var(--mid)}
+.low .fill.skill{background:var(--low)}
+@keyframes grow{from{width:0}}
+.label{font-size:.8rem;font-weight:600;color:var(--muted);margin:.6rem 0 .25rem}
+.chip{display:inline-block;padding:2px 10px;margin:2px 4px 2px 0;border-radius:999px;font-size:.8rem}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.miss{background:var(--low-bg);color:var(--low)}
+details{margin-top:.5rem}
+summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--muted)}
+.note{color:var(--muted);font-size:.8rem;margin-top:1.2rem}
+@media (max-width:560px){.bar-row{grid-template-columns:90px 1fr 46px}.cand{padding:1rem}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top-bar">
+    <h1>Ranking results</h1>
+    <div class="btns">
+      <a class="btn" href="/download/{{ token }}">Download CSV report</a>
+      <a class="btn secondary" href="/">Rank again</a>
+    </div>
+  </div>
+
+  {% set total = ranked[0].matched|length + ranked[0].missing|length %}
+  <div class="stats">
+    <div class="stat"><b>{{ ranked|length }}</b><span>Resumes ranked</span></div>
+    <div class="stat"><b>{{ ranked[0].filename }}</b><span>Top match</span></div>
+    <div class="stat"><b>{{ ranked[0].score }}</b><span>Top score (out of 100)</span></div>
+    <div class="stat"><b>{{ total }}</b><span>Skills found in job description</span></div>
+  </div>
+
+  {% for r in ranked %}
+  {% set tier = 'high' if r.score >= 50 else ('mid' if r.score >= 25 else 'low') %}
+  <article class="cand {{ tier }}{% if loop.first %} best{% endif %}">
+    <div class="rank">{{ loop.index }}</div>
+    <div class="body">
+      <div class="head">
+        <div>
+          <h2>{{ r.filename }}</h2>
+          {% if loop.first %}<span class="tag">Best match</span>{% endif %}
+        </div>
+        <div class="score">{{ r.score }}<small>/100</small></div>
+      </div>
+
+      {% if r.warning %}<div class="warn">&#9888; {{ r.warning }}</div>{% endif %}
+
+      <div class="bars">
+        <div class="bar-row"><span>Skill match</span><div class="track"><div class="fill skill" style="width: {{ r.skill_score }}%"></div></div><b>{{ r.skill_score }}%</b></div>
+        <div class="bar-row"><span>Text similarity</span><div class="track"><div class="fill" style="width: {{ r.text_score }}%"></div></div><b>{{ r.text_score }}%</b></div>
+      </div>
+
+      <div class="label">Matched skills ({{ r.matched|length }})</div>
+      <div>{% for s in r.matched %}<span class="chip ok">{{ s }}</span>{% else %}<span class="hint">None found</span>{% endfor %}</div>
+
+      <details>
+        <summary>Missing skills ({{ r.missing|length }})</summary>
+        <div>{% for s in r.missing %}<span class="chip miss">{{ s }}</span>{% else %}<span class="hint">None, all required skills found</span>{% endfor %}</div>
+      </details>
+    </div>
+  </article>
+  {% endfor %}
+
+  <p class="note">Final score = 70% skill match + 30% text similarity (TF-IDF). "Missing" means the skill is not mentioned on the resume.</p>
+</div>
+</body>
+</html>
