@@ -19,6 +19,7 @@ header p{margin:.1rem 0 0;color:var(--muted)}
 .step span{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:.8rem}
 textarea{width:100%;height:240px;resize:vertical;padding:.8rem;font:inherit;font-size:.92rem;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px}
 textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea::placeholder{color:var(--muted);opacity:.8}
 .hint{color:var(--muted);font-size:.82rem;margin-top:.4rem}
 .drop{display:block;text-align:center;padding:1.8rem 1rem;border:2px dashed var(--border);border-radius:12px;cursor:pointer;transition:.15s}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
@@ -57,7 +58,7 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
   <form id="form" action="/rank" method="post" enctype="multipart/form-data">
     <section class="card">
       <div class="step"><span>1</span> Job description</div>
-      <textarea id="jd" name="jd" required>{{ jd }}</textarea>
+      <textarea id="jd" name="jd" required placeholder="Type or paste your job description here...&#10;&#10;Include the role, responsibilities and required skills for the best results.">{{ jd }}</textarea>
       <div class="hint" id="jdcount"></div>
       <label for="extra" style="display:block;margin-top:.9rem;font-weight:600;font-size:.9rem">Extra required skills (optional)</label>
       <input id="extra" name="extra_skills" type="text" class="field" placeholder="e.g. Bootstrap, Figma, SEO, Tailwind">

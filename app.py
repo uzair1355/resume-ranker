@@ -30,7 +30,7 @@ def _safe_cell(value):
 
 @app.route("/")
 def index():
-    return render_template("index.html", jd=DEFAULT_JD, error=None)
+    return render_template("index.html", jd="", error=None)
 
 
 @app.route("/rank", methods=["POST"])
