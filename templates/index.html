@@ -38,6 +38,8 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .error{background:var(--danger-bg);color:var(--danger);padding:.8rem 1rem;border-radius:10px;margin-bottom:1rem}
 .privacy{color:var(--muted);font-size:.8rem;text-align:center;margin-top:1rem}
 .minwarn{display:none;margin-top:.7rem;padding:.6rem .9rem;border-radius:10px;background:var(--danger-bg);color:var(--danger);font-weight:600;font-size:.9rem}
+.field{width:100%;padding:.7rem .8rem;font:inherit;font-size:.92rem;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px}
+.field:focus{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -57,6 +59,9 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
       <div class="step"><span>1</span> Job description</div>
       <textarea id="jd" name="jd" required>{{ jd }}</textarea>
       <div class="hint" id="jdcount"></div>
+      <label for="extra" style="display:block;margin-top:.9rem;font-weight:600;font-size:.9rem">Extra required skills (optional)</label>
+      <input id="extra" name="extra_skills" type="text" class="field" placeholder="e.g. Bootstrap, Figma, SEO, Tailwind">
+      <div class="hint">Comma-separated. Use this for skills the tool does not know by default. They are added to the skills detected in the job description.</div>
     </section>
 
     <section class="card">

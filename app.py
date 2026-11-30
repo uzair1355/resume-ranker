@@ -11,6 +11,7 @@ from werkzeug.utils import secure_filename
 
 from src.extractor import extract_resume
 from src.ranker import rank_resumes
+from src.skills import parse_custom_skills
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024
@@ -35,6 +36,7 @@ def index():
 @app.route("/rank", methods=["POST"])
 def rank():
     jd = request.form.get("jd", "").strip()
+    extra = parse_custom_skills(request.form.get("extra_skills", ""))
     files = [
         f for f in request.files.getlist("resumes")
         if f.filename and f.filename.lower().endswith(".pdf")
@@ -65,7 +67,7 @@ def rank():
             resumes.append(resume)
 
     try:
-        ranked = rank_resumes(jd, resumes)
+        ranked = rank_resumes(jd, resumes, extra)
     except ValueError as e:
         return render_template("index.html", jd=jd, error=str(e)), 400
 
